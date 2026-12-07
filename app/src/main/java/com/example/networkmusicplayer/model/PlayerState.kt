@@ -1,5 +1,8 @@
 package com.example.networkmusicplayer.model
 
+import com.example.networkmusicplayer.filemanagement.NetworkServer
+import com.example.networkmusicplayer.filemanagement.Track
+
 enum class RepeatMode {
     NONE,
     ALL,
@@ -42,6 +45,7 @@ data class PlayerUiState(
     val playlists: List<Playlist> = emptyList(),
     val selectedPlaylist: Playlist? = null,
     val isCreatePlaylistDialogVisible: Boolean = false,
-    val trackToAddToPlaylist: Track? = null
+    val trackToAddToPlaylist: Track? = null,
+    val isLoading: Boolean = false
 )
 
