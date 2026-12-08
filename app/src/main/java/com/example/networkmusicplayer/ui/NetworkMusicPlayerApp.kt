@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudQueue
 import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -22,7 +21,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -38,17 +36,22 @@ import com.example.networkmusicplayer.ui.components.QueueBottomSheet
 import com.example.networkmusicplayer.ui.screens.LibraryScreen
 import com.example.networkmusicplayer.ui.screens.NetworkScreen
 import com.example.networkmusicplayer.ui.screens.SearchScreen
+import com.example.networkmusicplayer.ui.smb.SmbDownloadScreen
 import com.example.networkmusicplayer.ui.theme.NetworkMusicPlayerTheme
 import com.example.networkmusicplayer.viewmodel.MusicPlayerViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+
+//Main home page composable. Passes button functionality lambdas as parameters.
 fun NetworkMusicPlayerApp(
-    viewModel: MusicPlayerViewModel = viewModel(),
+    viewModel: MusicPlayerViewModel,
     onPlaySong: () -> Unit = {},
     onPauseSong: () -> Unit = {},
     onNextSong: () -> Unit = {},
-    onPrevSong: () -> Unit = {}
+    onPrevSong: () -> Unit = {},
+    onNetworkClick: () -> Unit = {},
+    onUpdateClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -87,7 +90,7 @@ fun NetworkMusicPlayerApp(
                 ) {
                     NavigationBarItem(
                         selected = uiState.activeTab == NavTab.LIBRARY,
-                        onClick = { viewModel.setNavTab(NavTab.LIBRARY) },
+                        onClick = { viewModel.setNavTab(NavTab.LIBRARY); onUpdateClick() },
                         icon = { Icon(Icons.Default.LibraryMusic, contentDescription = "Library") },
                         label = { Text("Library") },
                         colors = NavigationBarItemDefaults.colors(
@@ -98,7 +101,7 @@ fun NetworkMusicPlayerApp(
 
                     NavigationBarItem(
                         selected = uiState.activeTab == NavTab.NETWORK,
-                        onClick = { viewModel.setNavTab(NavTab.NETWORK) },
+                        onClick = { viewModel.setNavTab(NavTab.NETWORK); onNetworkClick() },
                         icon = { Icon(Icons.Default.CloudQueue, contentDescription = "Network Hub") },
                         label = { Text("Network") },
                         colors = NavigationBarItemDefaults.colors(
@@ -155,15 +158,17 @@ fun NetworkMusicPlayerApp(
                     onPlayNext = { viewModel.playNextInQueue(it) },
                     onAddToPlaylist = { viewModel.setTrackToAddToPlaylist(it) }
                 )
-
-                NavTab.NETWORK -> NetworkScreen(
+                NavTab.NETWORK -> SmbDownloadScreen(
+                )
+                    //above is new network screen below is old one
+                /*NavTab.NETWORK -> NetworkScreen(
                     servers = uiState.networkServers,
                     onToggleServer = { viewModel.toggleServerConnection(it) },
                     onAddServer = { name, address, protocol ->
                         viewModel.addNetworkServer(name, address, protocol)
                     }
                 )
-
+                */
                 NavTab.SEARCH -> SearchScreen(
                     tracks = uiState.allTracks,
                     currentTrack = uiState.currentTrack,
@@ -274,6 +279,6 @@ fun NetworkMusicPlayerApp(
 @Composable
 fun NetworkMusicPlayerAppPreview() {
     NetworkMusicPlayerTheme {
-        NetworkMusicPlayerApp()
+        NetworkMusicPlayerApp(viewModel())
     }
 }

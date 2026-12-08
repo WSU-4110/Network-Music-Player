@@ -28,7 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.networkmusicplayer.data.SampleData
-import com.example.networkmusicplayer.model.Track
+import com.example.networkmusicplayer.filemanagement.Track
 import com.example.networkmusicplayer.ui.components.TrackListItem
 import com.example.networkmusicplayer.ui.theme.NetworkMusicPlayerTheme
 
@@ -39,7 +39,7 @@ fun SearchScreen(
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     onTrackSelect: (Track) -> Unit,
-    onFavoriteToggle: (String) -> Unit,
+    onFavoriteToggle: (Int) -> Unit,
     onAddToQueue: (Track) -> Unit = {},
     onPlayNext: (Track) -> Unit = {},
     onAddToPlaylist: (Track) -> Unit = {},
@@ -152,7 +152,7 @@ fun SearchScreenPreview() {
     NetworkMusicPlayerTheme {
         SearchScreen(
             tracks = SampleData.sampleTracks,
-            currentTrack = SampleData.sampleTracks.first(),
+            currentTrack = SampleData.sampleTracks.firstOrNull(),
             searchQuery = "chill",
             onSearchQueryChange = {},
             onTrackSelect = {},
