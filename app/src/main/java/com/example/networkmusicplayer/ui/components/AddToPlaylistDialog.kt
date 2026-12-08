@@ -32,8 +32,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.networkmusicplayer.data.SampleData
+import com.example.networkmusicplayer.filemanagement.Track
 import com.example.networkmusicplayer.model.Playlist
-import com.example.networkmusicplayer.model.Track
 import com.example.networkmusicplayer.ui.theme.NetworkMusicPlayerTheme
 
 /**

@@ -1,9 +1,9 @@
 package com.example.networkmusicplayer
 
 import androidx.compose.ui.graphics.Color
+import com.example.networkmusicplayer.filemanagement.Track
 import com.example.networkmusicplayer.model.Playlist
 import com.example.networkmusicplayer.model.RepeatMode
-import com.example.networkmusicplayer.model.Track
 import com.example.networkmusicplayer.viewmodel.MusicPlayerViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,23 +19,23 @@ class MusicPlayerViewModelTest {
 
     private lateinit var viewModel: MusicPlayerViewModel
 
-    private val testTrack1 = Track(
-        id = "test-1",
-        title = "Test Song 1",
-        artist = "Artist A",
-        album = "Album A",
-        durationMs = 200000L,
+    private val testTrack1 = Track().apply {
+        id = 101
+        title = "Test Song 1"
+        artist = "Artist A"
+        album = "Album A"
+        durationMs = 200000L
         coverColor = Color.Red
-    )
+    }
 
-    private val testTrack2 = Track(
-        id = "test-2",
-        title = "Test Song 2",
-        artist = "Artist B",
-        album = "Album B",
-        durationMs = 180000L,
+    private val testTrack2 = Track().apply {
+        id = 102
+        title = "Test Song 2"
+        artist = "Artist B"
+        album = "Album B"
+        durationMs = 180000L
         coverColor = Color.Blue
-    )
+    }
 
     @Before
     fun setUp() {
