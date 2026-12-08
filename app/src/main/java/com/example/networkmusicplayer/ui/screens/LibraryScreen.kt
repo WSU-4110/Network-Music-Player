@@ -71,6 +71,8 @@ fun LibraryScreen(
         LibraryFilter.NETWORK -> tracks.filter { it.isNetworkTrack }
         LibraryFilter.PLAYLISTS -> emptyList()
     }
+//Sort tracks by title in alphabetical order.
+    val sortedTracks = filteredTracks.sortedBy { it.title.lowercase() }
 
     Column(
         modifier = modifier
@@ -234,8 +236,10 @@ fun LibraryScreen(
                     contentPadding = PaddingValues(bottom = 120.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    items(filteredTracks, key = { it.id }) { track ->
-                        TrackListItem(
+                    //items(filteredTracks, key = { it.id }) { track ->
+                    //Display tracks sorted alphabetically by title
+                    items(sortedTracks, key = { it.id }) { track ->
+                    TrackListItem(
                             track = track,
                             isPlayingCurrent = currentTrack?.id == track.id,
                             onTrackClick = { onTrackSelect(track) },
