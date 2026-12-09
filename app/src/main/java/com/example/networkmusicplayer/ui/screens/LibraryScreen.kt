@@ -41,6 +41,16 @@ import com.example.networkmusicplayer.ui.components.PlaylistCard
 import com.example.networkmusicplayer.ui.components.TrackListItem
 import com.example.networkmusicplayer.ui.theme.NetworkMusicPlayerTheme
 
+
+//// Imports needed to support track sorting options in the library screen.
+
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import com.example.networkmusicplayer.model.SortOption
+
+
 @Composable
 fun LibraryScreen(
     tracks: List<Track>,
@@ -64,12 +74,26 @@ fun LibraryScreen(
     onAddToPlaylist: (Track) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    //Keep track of the sorting option selected by the user.
+    var sortOption by remember {
+        mutableStateOf(SortOption.TITLE)
+    }
+
     val filteredTracks = when (activeFilter) {
         LibraryFilter.ALL -> tracks
         LibraryFilter.FAVORITES -> tracks.filter { it.isFavorite }
         LibraryFilter.LOCAL -> tracks.filter { !it.isNetworkTrack }
         LibraryFilter.NETWORK -> tracks.filter { it.isNetworkTrack }
         LibraryFilter.PLAYLISTS -> emptyList()
+    }
+//Sort tracks by title in alphabetical order.
+    //val sortedTracks = filteredTracks.sortedBy { it.title.lowercase() }
+
+    //Sort tracks based on the option selected by the user.
+    val sortedTracks = when (sortOption) {
+        SortOption.TITLE -> filteredTracks.sortedBy { it.title.lowercase() }
+        SortOption.ARTIST -> filteredTracks.sortedBy { it.artist.lowercase() }
+        SortOption.ALBUM -> filteredTracks.sortedBy { it.album.lowercase() }
     }
 
     Column(
@@ -98,6 +122,40 @@ fun LibraryScreen(
                         selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                         selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                     )
+                )
+            }
+        }
+
+        // FR10: Allow users to choose how tracks are sorted
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+
+            // FR10: Sort tracks by title
+            item {
+                FilterChip(
+                    selected = sortOption == SortOption.TITLE,
+                    onClick = { sortOption = SortOption.TITLE },
+                    label = { Text("Title") }
+                )
+            }
+
+            // FR10: Sort tracks by artist
+            item {
+                FilterChip(
+                    selected = sortOption == SortOption.ARTIST,
+                    onClick = { sortOption = SortOption.ARTIST },
+                    label = { Text("Artist") }
+                )
+            }
+
+            // FR10: Sort tracks by album
+            item {
+                FilterChip(
+                    selected = sortOption == SortOption.ALBUM,
+                    onClick = { sortOption = SortOption.ALBUM },
+                    label = { Text("Album") }
                 )
             }
         }
@@ -234,8 +292,14 @@ fun LibraryScreen(
                     contentPadding = PaddingValues(bottom = 120.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    items(filteredTracks, key = { it.id }) { track ->
+
+
+                    //TrackListItem(
+
+
+                    items(sortedTracks, key = { it.id }) { track ->
                         TrackListItem(
+
                             track = track,
                             isPlayingCurrent = currentTrack?.id == track.id,
                             onTrackClick = { onTrackSelect(track) },
@@ -244,28 +308,29 @@ fun LibraryScreen(
                             onPlayNext = { onPlayNext(track) },
                             onAddToPlaylist = { onAddToPlaylist(track) }
                         )
+
                     }
                 }
             }
         }
     }
-}
 
-@Preview(showBackground = true)
-@Composable
-fun LibraryScreenPreview() {
-    NetworkMusicPlayerTheme {
-        LibraryScreen(
-            tracks = SampleData.sampleTracks,
-            currentTrack = SampleData.sampleTracks.firstOrNull(),
-            activeFilter = LibraryFilter.ALL,
-            onFilterSelect = {},
-            onTrackSelect = {},
-            onFavoriteToggle = {},
-            onPlayAll = {},
-            onShuffleAll = {},
-            isPlaying = true,
-            onPlayClick = {}
-        )
+    @Preview(showBackground = true)
+    @Composable
+    fun LibraryScreenPreview() {
+        NetworkMusicPlayerTheme {
+            LibraryScreen(
+                tracks = SampleData.sampleTracks,
+                currentTrack = SampleData.sampleTracks.firstOrNull(),
+                activeFilter = LibraryFilter.ALL,
+                onFilterSelect = {},
+                onTrackSelect = {},
+                onFavoriteToggle = {},
+                onPlayAll = {},
+                onShuffleAll = {},
+                isPlaying = true,
+                onPlayClick = {}
+            )
+        }
     }
 }
