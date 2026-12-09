@@ -42,7 +42,7 @@ import java.io.File
 
 class MainActivity : ComponentActivity() {
 
-    private var player: ExoPlayer? = null
+    private var player: Player? = null
     private val viewModel: MusicPlayerViewModel by viewModels()
     private val audioPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         granted ->
