@@ -292,17 +292,14 @@ fun LibraryScreen(
                     contentPadding = PaddingValues(bottom = 120.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-//<<<<<<< HEAD
-                    //items(filteredTracks, key = { it.id }) { track ->
-                    //Display tracks sorted alphabetically by title
-                    items(sortedTracks, key = { it.id }) { track ->
-                    TrackListItem(
-//=======
 
-                    //Display tracks using the selected sorting option
-                    //items(sortedTracks, key = { it.id }) { track ->
+
+                    //TrackListItem(
+
+
+                    items(sortedTracks, key = { it.id }) { track ->
                         TrackListItem(
->>>>>>> 7eff7db (Expand FR10 library sorting options)
+
                             track = track,
                             isPlayingCurrent = currentTrack?.id == track.id,
                             onTrackClick = { onTrackSelect(track) },
@@ -311,28 +308,29 @@ fun LibraryScreen(
                             onPlayNext = { onPlayNext(track) },
                             onAddToPlaylist = { onAddToPlaylist(track) }
                         )
+
                     }
                 }
             }
         }
     }
-}
 
-@Preview(showBackground = true)
-@Composable
-fun LibraryScreenPreview() {
-    NetworkMusicPlayerTheme {
-        LibraryScreen(
-            tracks = SampleData.sampleTracks,
-            currentTrack = SampleData.sampleTracks.firstOrNull(),
-            activeFilter = LibraryFilter.ALL,
-            onFilterSelect = {},
-            onTrackSelect = {},
-            onFavoriteToggle = {},
-            onPlayAll = {},
-            onShuffleAll = {},
-            isPlaying = true,
-            onPlayClick = {}
-        )
+    @Preview(showBackground = true)
+    @Composable
+    fun LibraryScreenPreview() {
+        NetworkMusicPlayerTheme {
+            LibraryScreen(
+                tracks = SampleData.sampleTracks,
+                currentTrack = SampleData.sampleTracks.firstOrNull(),
+                activeFilter = LibraryFilter.ALL,
+                onFilterSelect = {},
+                onTrackSelect = {},
+                onFavoriteToggle = {},
+                onPlayAll = {},
+                onShuffleAll = {},
+                isPlaying = true,
+                onPlayClick = {}
+            )
+        }
     }
 }
