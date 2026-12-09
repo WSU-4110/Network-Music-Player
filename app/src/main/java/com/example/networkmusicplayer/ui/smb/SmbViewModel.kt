@@ -3,8 +3,7 @@ package com.example.networkmusicplayer.ui.smb
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.networkmusicplayer.model.SmbConfig
-//import com.example.networkmusicplayer.data.repository.ReadOnlySmbRepository
-import com.example.networkmusicplayer.filemanagement.ReadOnlySmbRepository
+import com.example.networkmusicplayer.data.repository.ReadOnlySmbRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,8 +28,34 @@ class SmbViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, statusMessage = null) }
             repository.listLocalFiles(config)
+                .onSuccess { localFileList ->
+                    _uiState.update { it.copy(isLoading = false, files = (localFileList.map { it.path })) }
+                }
+                .onFailure { error ->
+                    _uiState.update {
+                        it.copy(isLoading = false, statusMessage = "Connection failed: ${error.message}")
+                    }
+                }
         }
     }
+
+    fun uploadFile(config: SmbConfig, fileName: String, uploadDir: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, statusMessage = "Uploading $fileName...") }
+            repository.uploadFile(config, fileName, uploadDir)
+                .onSuccess {
+                    _uiState.update {
+                        it.copy(isLoading = false, statusMessage = "Uploaded $fileName successfully")
+                    }
+                }
+                .onFailure { error ->
+                    _uiState.update {
+                        it.copy(isLoading = false, statusMessage = "Upload error: ${error.message}")
+                    }
+                }
+        }
+    }
+
     fun connectAndFetchFiles(config: SmbConfig) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, statusMessage = null) }

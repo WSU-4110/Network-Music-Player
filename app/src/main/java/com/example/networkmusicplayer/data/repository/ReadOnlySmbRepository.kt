@@ -1,4 +1,4 @@
-package com.example.networkmusicplayer.filemanagement
+package com.example.networkmusicplayer.data.repository
 
 import com.hierynomus.msdtyp.AccessMask
 import com.hierynomus.mssmb2.SMB2CreateDisposition
@@ -7,22 +7,14 @@ import com.hierynomus.smbj.SMBClient
 import com.hierynomus.smbj.auth.AuthenticationContext
 import com.hierynomus.smbj.share.DiskShare
 import com.example.networkmusicplayer.model.SmbConfig
-import com.example.networkmusicplayer.filemanagement.MusicLibraryScanner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.util.EnumSet
 import android.os.Environment
-
-data class SmbConfig(
-    val host: String,
-    val shareName: String,
-    val username: String,
-    val password: String,
-    val domain: String = ""
-)
-
+import com.hierynomus.msfscc.FileAttributes
+import com.hierynomus.mssmb2.SMB2CreateOptions
 
 class ReadOnlySmbRepository {
 
@@ -39,15 +31,52 @@ class ReadOnlySmbRepository {
     }
 
     suspend fun listLocalFiles(config: SmbConfig, directory: File = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)):
-            List<File> = withContext(Dispatchers.IO) {
-            if (!directory.exists() || !directory.isDirectory) {
-                return@withContext emptyList()
-            }
-            directory.listFiles()
+            Result<List<File>> = withContext(Dispatchers.IO) { runCatching {
+           directory.listFiles()
                 ?.filter { it.isFile }
                 ?.sortedBy { it.name.lowercase() }
                 ?: emptyList()
         }
+    }
+
+    suspend fun uploadFile(config: SmbConfig, localFilePath: String, uploadDir: String): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                require(config.isValid()) { "Invalid SMB server configuration." }
+
+                SMBClient().use { client ->
+                    client.connect(config.host.trim(), config.port).use { connection ->
+                        val session = connection.authenticate(buildAuthContext(config))
+                        val share = session.connectShare(config.sanitizedShareName()) as DiskShare
+
+                        val localFile = File(localFilePath)
+                        val fileName = localFile.name
+                        val remotePath = if (uploadDir.isBlank() || uploadDir == "/") {
+                            fileName
+                        } else {
+                            "${uploadDir.trimEnd('/', '\\')}/$fileName"
+                        }
+
+                        share.openFile(
+                            remotePath,
+                            EnumSet.of(AccessMask.GENERIC_WRITE),
+                            EnumSet.of(FileAttributes.FILE_ATTRIBUTE_NORMAL),
+                            SMB2ShareAccess.ALL,
+                            SMB2CreateDisposition.FILE_OVERWRITE_IF,
+                            EnumSet.noneOf(SMB2CreateOptions::class.java)
+                        ).use { remoteFile ->
+                            localFile.inputStream().use { input ->
+                                remoteFile.outputStream.use { output ->
+                                    input.copyTo(output)
+                                }
+                            }
+                        }
+                        Unit
+                    }
+                }
+            }
+        }
+
     suspend fun listFiles(config: SmbConfig, folderPath: String = ""): Result<List<String>> =
         withContext(Dispatchers.IO) {
             runCatching {
@@ -78,6 +107,13 @@ class ReadOnlySmbRepository {
                 client.connect(config.host.trim(), config.port).use { connection ->
                     val session = connection.authenticate(buildAuthContext(config))
                     val share = session.connectShare(config.sanitizedShareName()) as DiskShare
+
+                    val isDirectory = try {
+                        share.folderExists(remoteFilePath)
+                    } catch (_: Exception) {
+                        false
+                    }
+                    require(!isDirectory) { "Cannot download '$remoteFilePath' because it is a directory." }
 
                     val remoteFile = share.openFile(
                         remoteFilePath,
