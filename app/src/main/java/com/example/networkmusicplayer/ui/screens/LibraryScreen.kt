@@ -87,7 +87,7 @@ fun LibraryScreen(
         LibraryFilter.PLAYLISTS -> emptyList()
     }
 //Sort tracks by title in alphabetical order.
-    val sortedTracks = filteredTracks.sortedBy { it.title.lowercase() }
+    //val sortedTracks = filteredTracks.sortedBy { it.title.lowercase() }
 
     //Sort tracks based on the option selected by the user.
     val sortedTracks = when (sortOption) {
