@@ -30,7 +30,7 @@ class ReadOnlySmbRepository {
         }
     }
 
-    suspend fun listLocalFiles(config: SmbConfig, directory: File = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)):
+    suspend fun listLocalFiles(config: SmbConfig, directory: File):
             Result<List<File>> = withContext(Dispatchers.IO) { runCatching {
            directory.listFiles()
                 ?.filter { it.isFile }

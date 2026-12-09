@@ -24,10 +24,10 @@ class SmbViewModel(
     private val _uiState = MutableStateFlow(SmbUiState())
     val uiState: StateFlow<SmbUiState> = _uiState.asStateFlow()
 
-    fun listLocalFiles(config: SmbConfig) {
+    fun listLocalFiles(config: SmbConfig, directory: File) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, statusMessage = null) }
-            repository.listLocalFiles(config)
+            repository.listLocalFiles(config, directory)
                 .onSuccess { localFileList ->
                     _uiState.update { it.copy(isLoading = false, files = (localFileList.map { it.path })) }
                 }

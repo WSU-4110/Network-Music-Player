@@ -33,7 +33,7 @@ fun SmbDownloadScreen(
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
 
-    var host by remember { mutableStateOf("192.168.4.54") }
+    var host by remember { mutableStateOf("100.115.84.38") }
     var shareName by remember { mutableStateOf("RaspberryPi NAS") }
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -91,8 +91,11 @@ fun SmbDownloadScreen(
                 Text("Connect & List Remote Files")
 
             }
+            val localDir =
+                context.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS)
+                    ?: context.filesDir
             Button(
-                onClick = { viewModel.listLocalFiles(currentConfig);  setToDownload = false},
+                onClick = { viewModel.listLocalFiles(currentConfig, localDir);  setToDownload = false},
                 enabled = !uiState.isLoading,
                 modifier = Modifier.weight(1f).height(56.dp)
             ) {
@@ -126,7 +129,7 @@ fun ListSongsToDownload(
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
 
-    var host by remember { mutableStateOf("192.168.4.54") }
+    var host by remember { mutableStateOf("100.115.84.38") }
     var shareName by remember { mutableStateOf("RaspberryPi NAS") }
 
     val currentConfig = SmbConfig(
@@ -159,7 +162,7 @@ fun ListSongsToUpload(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    var host by remember { mutableStateOf("192.168.4.54") }
+    var host by remember { mutableStateOf("100.115.84.38") }
     var shareName by remember { mutableStateOf("RaspberryPi NAS") }
 
     val currentConfig = SmbConfig(
