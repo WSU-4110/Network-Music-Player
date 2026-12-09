@@ -484,12 +484,11 @@ class MusicPlayerViewModel : ViewModel() {
      */
     fun updateScreen(songs: List<Track>)
     {
-        val firstTrack = songs.firstOrNull()
         _uiState.update { state ->
             state.copy(
                 allTracks = songs,
-                queue = songs,
-                currentTrack = firstTrack,)
+                queue = songs
+            )
         }
     }
     fun removeTrackFromPlaylist(playlistId: String, trackId: Int) {

@@ -66,7 +66,7 @@ public final class MusicLibraryScanner {
     public List<Track> scanTree(Context context, Uri treeUri) {
         List<Track> songs = new ArrayList<>();
 
-        if (treeUri == null) {
+        if (treeUri == null || context == null) {
             return songs;
         }
 
@@ -152,9 +152,13 @@ public final class MusicLibraryScanner {
     }
 
     private boolean checkMusicPermission() {
+        if (m_MainContext == null) {
+            return false;
+        }
         if (Build.VERSION.SDK_INT >= 33) {
             return ContextCompat.checkSelfPermission(m_MainContext, Manifest.permission.READ_MEDIA_AUDIO) == PackageManager.PERMISSION_GRANTED;
+        } else {
+            return ContextCompat.checkSelfPermission(m_MainContext, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
         }
-        return false;
     }
 }
