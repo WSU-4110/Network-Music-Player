@@ -28,6 +28,7 @@ import java.io.File
 @Composable
 fun SmbDownloadScreen(
     viewModel: SmbViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
+    modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
@@ -37,6 +38,7 @@ fun SmbDownloadScreen(
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var showDialog by remember { mutableStateOf(false) }
+    var setToDownload by remember { mutableStateOf(true) }
 
     val currentConfig = SmbConfig(
         host = host,
@@ -46,26 +48,27 @@ fun SmbDownloadScreen(
         // password = password
     )
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Text("SMB Server Connection", style = MaterialTheme.typography.titleLarge)
-            Box {
-                Button(
-                    onClick = { viewModel.listLocalFiles(currentConfig); showDialog = true },
-                    enabled = !uiState.isLoading,
-                    modifier = Modifier.size(24.dp),
-                ) {
-                    Icon(Icons.Default.MoreVert, contentDescription = "Up")
-                }
-                if (showDialog) {
-                    FullScreenDialog(onDismiss = { showDialog = false })
-                }
-            }
-        }
+        Text("SMB Server Connection", style = MaterialTheme.typography.titleLarge)
         Spacer(modifier = Modifier.height(8.dp))
 
-        OutlinedTextField(value = host, onValueChange = { host = it }, label = { Text("Server IP / Host") }, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(value = shareName, onValueChange = { shareName = it }, label = { Text("Share Name") }, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(value = username, onValueChange = { username = it }, label = { Text("Username") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(
+            value = host,
+            onValueChange = { host = it },
+            label = { Text("Server IP / Host") },
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedTextField(
+            value = shareName,
+            onValueChange = { shareName = it },
+            label = { Text("Share Name") },
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedTextField(
+            value = username,
+            onValueChange = { username = it },
+            label = { Text("Username") },
+            modifier = Modifier.fillMaxWidth()
+        )
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
@@ -76,12 +79,26 @@ fun SmbDownloadScreen(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        Button(
-            onClick = { viewModel.connectAndFetchFiles(currentConfig) },
-            enabled = !uiState.isLoading,
-            modifier = Modifier.fillMaxWidth()
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Connect & List Files")
+            Button(
+                onClick = { viewModel.connectAndFetchFiles(currentConfig); setToDownload = true},
+                enabled = !uiState.isLoading,
+                modifier = Modifier.weight(1f).height(56.dp)
+            ) {
+                Text("Connect & List Remote Files")
+
+            }
+            Button(
+                onClick = { viewModel.listLocalFiles(currentConfig);  setToDownload = false},
+                enabled = !uiState.isLoading,
+                modifier = Modifier.weight(1f).height(56.dp)
+            ) {
+                Text("List Local Files to Upload")
+              
+            }
         }
 
         if (uiState.isLoading) {
@@ -94,26 +111,18 @@ fun SmbDownloadScreen(
 
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
-            items(uiState.files) { fileName ->
-                ListItem(
-                    headlineContent = { Text(fileName) },
-                    supportingContent = { Text("Tap to download") },
-                    modifier = Modifier.clickable {
-                        // Saves directly to app-specific external downloads folder
-                        val downloadDir = context.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir
-                        viewModel.downloadFile(currentConfig, fileName, downloadDir)
-
-                    }
-                )
-            }
+        if (setToDownload) {
+            ListSongsToDownload()
+        } else {
+            ListSongsToUpload()
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FullScreenDialog(onDismiss: () -> Unit, viewModel: SmbViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),) {
+fun ListSongsToDownload(
+    viewModel: SmbViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
+) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
 
@@ -124,56 +133,52 @@ fun FullScreenDialog(onDismiss: () -> Unit, viewModel: SmbViewModel = androidx.l
         host = host,
         shareName = shareName,
         isGuest = true
+        //username = username,
+        // password = password
     )
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            dismissOnBackPress = true,
-            dismissOnClickOutside = false
-        )
-    ) {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            topBar = {
-                TopAppBar(
-                    title = { Text("Upload Files") },
-                    navigationIcon = {
-                        IconButton(onClick = onDismiss) {
-                            Icon(Icons.Default.Close, contentDescription = "Close")
-                        }
-                    },
-                    actions = {
-                        TextButton(onClick = onDismiss) { Text("Done") }
-                    }
-                )
-            }
-        ) { padding ->
-            Column(
-                modifier = Modifier
-                    .padding(padding)
-                    .padding(16.dp)
-                    .fillMaxSize()
-            ) {
-                Text("Select from the list below")
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    items(uiState.files) { fileName ->
-                        ListItem(
-                            headlineContent = { Text(fileName) },
-                            supportingContent = { Text("Tap to upload") },
-                            modifier = Modifier.clickable {
-                                // Uploads to the root folder on the pi
-                                val uploadDir = "/"
-                                viewModel.uploadFile(currentConfig, fileName, uploadDir)
-
-                            }
-                        )
-                    }
+    LazyColumn(modifier = Modifier.fillMaxSize()) {
+        items(uiState.files) { fileName ->
+            ListItem(
+                headlineContent = { Text(fileName) },
+                supportingContent = { Text("Tap to download") },
+                modifier = Modifier.clickable {
+                    val downloadDir =
+                        context.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS)
+                            ?: context.filesDir
+                    viewModel.downloadFile(currentConfig, fileName, downloadDir)
                 }
-            }
+            )
+        }
+    }
+}
+
+@Composable
+fun ListSongsToUpload(
+    viewModel: SmbViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
+    modifier: Modifier = Modifier
+) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    var host by remember { mutableStateOf("192.168.4.54") }
+    var shareName by remember { mutableStateOf("RaspberryPi NAS") }
+
+    val currentConfig = SmbConfig(
+        host = host,
+        shareName = shareName,
+        isGuest = true
+        //username = username,
+        // password = password
+    )
+    LazyColumn(modifier = Modifier.fillMaxSize()) {
+        items(uiState.files) { fileName ->
+            ListItem(
+                headlineContent = { Text(fileName) },
+                supportingContent = { Text("Tap to upload") },
+                modifier = Modifier.clickable {
+                    val uploadDir = "/"
+                    viewModel.uploadFile(currentConfig, fileName, uploadDir)
+                }
+            )
         }
     }
 }
