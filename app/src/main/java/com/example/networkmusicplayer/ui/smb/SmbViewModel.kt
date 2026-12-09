@@ -25,6 +25,12 @@ class SmbViewModel(
     private val _uiState = MutableStateFlow(SmbUiState())
     val uiState: StateFlow<SmbUiState> = _uiState.asStateFlow()
 
+    fun listLocalFiles(config: SmbConfig) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, statusMessage = null) }
+            repository.listLocalFiles(config)
+        }
+    }
     fun connectAndFetchFiles(config: SmbConfig) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, statusMessage = null) }

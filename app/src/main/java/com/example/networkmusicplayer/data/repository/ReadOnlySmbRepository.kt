@@ -13,6 +13,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.util.EnumSet
+import android.os.Environment
 
 data class SmbConfig(
     val host: String,
@@ -37,6 +38,16 @@ class ReadOnlySmbRepository {
         }
     }
 
+    suspend fun listLocalFiles(config: SmbConfig, directory: File = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)):
+            List<File> = withContext(Dispatchers.IO) {
+            if (!directory.exists() || !directory.isDirectory) {
+                return@withContext emptyList()
+            }
+            directory.listFiles()
+                ?.filter { it.isFile }
+                ?.sortedBy { it.name.lowercase() }
+                ?: emptyList()
+        }
     suspend fun listFiles(config: SmbConfig, folderPath: String = ""): Result<List<String>> =
         withContext(Dispatchers.IO) {
             runCatching {

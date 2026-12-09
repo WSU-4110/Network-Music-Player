@@ -11,6 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+
 import java.io.File
 
 @Composable
@@ -34,7 +37,16 @@ fun SmbDownloadScreen(
     )
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Text("SMB Server Connection", style = MaterialTheme.typography.titleLarge)
+        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+            Text("SMB Server Connection", style = MaterialTheme.typography.titleLarge)
+            Button(
+                onClick = {viewModel.listLocalFiles(currentConfig)},
+                enabled = !uiState.isLoading,
+                modifier = Modifier.size(24.dp),
+            ) {
+                Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Up")
+            }
+        }
         Spacer(modifier = Modifier.height(8.dp))
 
         OutlinedTextField(value = host, onValueChange = { host = it }, label = { Text("Server IP / Host") }, modifier = Modifier.fillMaxWidth())
